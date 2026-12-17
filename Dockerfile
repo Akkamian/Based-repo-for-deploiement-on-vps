@@ -4,7 +4,7 @@ COPY package*.json ./
 RUN npm ci
 COPY tsconfig.json ./
 COPY src ./src
-RUN npm run build
+RUN npm run builds
 EXPOSE 3000
 # Ne pas tourner en root dans le container
 USER node
