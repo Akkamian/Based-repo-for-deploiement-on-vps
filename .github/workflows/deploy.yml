@@ -1,0 +1,50 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Calculer l'empreinte du serveur depuis SSH_KNOWN_HOSTS
+        id: hostkey
+        env:
+          KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          FPS=$(ssh-keygen -lf "$RUNNER_TEMP/known_hosts" | cut -d' ' -f2)
+          if [ "$(printf '%s\n' "$FPS" | grep -c .)" -ne 1 ]; then
+            echo "::error::SSH_KNOWN_HOSTS doit contenir exactement une clé d'hôte (la ligne ssh-ed25519)."
+            exit 1
+          fi
+          echo "fingerprint=$FPS" >> "$GITHUB_OUTPUT"
+
+      # Version figée (release v1.2.5) et non @master : une branche évolue à chaque commit de son
+      # auteur
+      - name: Déployer sur le VPS
+        uses: appleboy/ssh-action@v1.2.5
+        env:
+          APP_DIR: ${{ secrets.APP_DIR }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          fingerprint: ${{ steps.hostkey.outputs.fingerprint }}
+          envs: APP_DIR
+          command_timeout: 10m
+          script: |
+            set -e
+            cd "$APP_DIR"
+            bash ./deploy.sh
