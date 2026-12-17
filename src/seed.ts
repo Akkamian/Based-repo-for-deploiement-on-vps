@@ -19,6 +19,7 @@ const CATEGORIES = [
 const BOOKS = [
   { title: "Les Misérables", author: "Victor Hugo", publishedYear: 1862, category: "Roman" },
   { title: "Le Rouge et le Noir", author: "Stendhal", publishedYear: 1830, category: "Roman" },
+  { title: "1984", author: "George Orwell", publishedYear: 1948, category: "Science-fiction" },
   { title: "Dune", author: "Frank Herbert", publishedYear: 1965, category: "Science-fiction" },
   { title: "Fondation", author: "Isaac Asimov", publishedYear: 1951, category: "Science-fiction" },
   { title: "Sapiens", author: "Yuval Noah Harari", publishedYear: 2011, category: "Histoire" },
